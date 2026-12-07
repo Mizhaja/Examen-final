@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoMovil Urbano - Plataforma de Movilidad Sostenible</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR DE CAMBIO DE PERFIL DE USUARIO -->
+  <header class="top-nav">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <strong>EcoMovil</strong> <span>Urbano</span>
+    </div>
+    <nav class="profile-switcher" aria-label="Selector de interfaz de usuario">
+      <button class="tab-btn active" data-view="view-cotidiano">1. Cotidiano (Sol / Rápido)</button>
+      <button class="tab-btn" data-view="view-ocupado">2. Ocupado (Voz)</button>
+      <button class="tab-btn" data-view="view-mayor">3. Adulto Mayor (Simple)</button>
+    </nav>
+  </header>
+
+  <!-- BANNER GLOBAL DE FEEDBACK EN TIEMPO REAL -->
+  <div class="live-ticker" role="status" aria-live="polite">
+    <span class="pulse-dot"></span>
+    <span id="live-feedback-text">EN VIVO: Corredor Azul operando con normalidad (cada 4 min) • Ciclovía Av. Arequipa despejada.</span>
+  </div>
+
+  <!-- =================================================================
+       INTERFAZ 1: CIUDADANO COTIDIANO (ALTO CONTRASTE SOLAR Y RÁPIDO)
+       ================================================================= -->
+  <main id="view-cotidiano" class="ui-view active">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1>Salida Rápida del Trabajo</h1>
+          <p class="subtitle">Diseño de alto contraste para visibilidad bajo luz solar directa</p>
+        </div>
+        <button id="toggle-sun-mode" class="btn-outline-thick">☀️ Contraste Máximo: ACTIVADO</button>
+      </div>
+
+      <!-- ACCESOS DIRECTOS DE UN TOQUE (BOTONES GRANDES) -->
+      <div class="quick-routes-grid">
+        <button class="big-route-card" onclick="calcularRutaRapida('Casa (Miraflores)', 'Metropolitano + Ciclovía', '24 min')">
+          <span class="route-tag">RUTA FRECUENTE 1</span>
+          <strong>🏠 Ir a Casa</strong>
+          <small>Vía Expresa • 24 min estimados</small>
+        </button>
+        <button class="big-route-card" onclick="calcularRutaRapida('Estación Central', 'Corredor Verde', '15 min')">
+          <span class="route-tag">RUTA FRECUENTE 2</span>
+          <strong>🚉 Estación Central</strong>
+          <small>Corredor Verde • 15 min estimados</small>
+        </button>
+      </div>
+
+      <!-- RESULTADO DE PLANIFICACIÓN CON FEEDBACK -->
+      <div id="cotidiano-result" class="feedback-panel hidden">
+        <div class="feedback-header">
+          <strong id="ruta-titulo">Ruta seleccionada</strong>
+          <span class="badge-live">ACTUALIZADO HACE 10 SEG</span>
+        </div>
+        <p id="ruta-detalle"></p>
+      </div>
+
+      <!-- MONITOR DE ESTADO EN TIEMPO REAL (EVITAR IR POR LAS PURAS) -->
+      <h2 class="block-title">Estado del Transporte en Tiempo Real</h2>
+      <div class="status-grid">
+        <div class="status-card">
+          <div class="status-top">
+            <span class="status-icon bg-green">🚌</span>
+            <span class="status-pill pill-green">OPERANDO NORMAL</span>
+          </div>
+          <h3>Metropolitano - Troncal</h3>
+          <p>Próximo bus en estación: <strong>3 min</strong>. Tarifa: S/ 3.20</p>
+        </div>
+
+        <div class="status-card">
+          <div class="status-top">
+            <span class="status-icon bg-orange">🚲</span>
+            <span class="status-pill pill-orange">ALTA DEMANDA</span>
+          </div>
+          <h3>Estación Bicis Públicas #14</h3>
+          <p>Solo quedan <strong>2 bicicletas</strong> disponibles. Reserva recomendada.</p>
+        </div>
+
+        <div class="status-card">
+          <div class="status-top">
+            <span class="status-icon bg-red">⚠️</span>
+            <span class="status-pill pill-red">SERVICIO SUSPENDIDO</span>
+          </div>
+          <h3>Corredor Rojo - Tramo Este</h3>
+          <p><strong>No acudir al paradero:</strong> Desvío por obras hasta las 20:00h.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =================================================================
+       INTERFAZ 2: CIUDADANO OCUPADO (MANOS LIBRES / ASISTENTE DE VOZ)
+       ================================================================= -->
+  <main id="view-ocupado" class="ui-view">
+    <div class="container voice-layout">
+      <div class="voice-header">
+        <h1>Modo Manos Libres</h1>
+        <p class="subtitle">Toca una vez o di en voz alta tu consulta mientras llevas tus paquetes</p>
+      </div>
+
+      <!-- BOTÓN GIGANTE DE MICRÓFONO -->
+      <div class="mic-wrapper">
+        <button id="voice-btn" class="giant-mic-btn" aria-label="Activar asistente de voz">
+          <span class="mic-emoji">🎙️</span>
+          <span id="voice-btn-label">TOCAR Y HABLAR</span>
+        </button>
+      </div>
+
+      <!-- TRANSCRIPCIÓN Y RESPUESTA EN VIVO -->
+      <div class="voice-console">
+        <div class="console-row">
+          <span class="console-label">Tú dijiste:</span>
+          <p id="user-speech-text" class="speech-bubble">"¿Hay demoras en el Corredor Rojo o buses disponibles?"</p>
+        </div>
+        <div class="console-row response-row">
+          <span class="console-label">Asistente EcoMovil (Leyendo en voz alta 🔊):</span>
+          <p id="assistant-reply-text" class="reply-bubble">
+            Atención: El Corredor Rojo tiene el tramo Este suspendido por obras. Te recomiendo tomar el Corredor Azul a dos cuadras, que pasa en 4 minutos sin demoras.
+          </p>
+        </div>
+      </div>
+
+      <!-- BOTONES DE SIMULACIÓN POR SI NO TIENE MICRÓFONO EN PC -->
+      <div class="voice-presets">
+        <p>Pruebas rápidas de comandos de voz:</p>
+        <div class="preset-btns">
+          <button class="btn-secondary-dark" onclick="simularVoz('¿Cómo está la ciclovía hacia el centro?')">🗣️ "¿Cómo está la ciclovía?"</button>
+          <button class="btn-secondary-dark" onclick="simularVoz('¿Hay bicicletas libres en la estación?')">🗣️ "¿Hay bicicletas libres?"</button>
+          <button class="btn-secondary-dark" onclick="simularVoz('¿Está pasando el Metropolitano?')">🗣️ "¿Está pasando el bus?"</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =================================================================
+       INTERFAZ 3: ADULTO MAYOR (SIN TECNICISMOS, PASO A PASO Y CLARO)
+       ================================================================= -->
+  <main id="view-mayor" class="ui-view">
+    <div class="container senior-layout">
+      <div class="senior-header">
+        <span class="step-indicator" id="senior-step-badge">Paso 1 de 2 — Muy fácil y seguro</span>
+        <h1>¿A dónde desea viajar hoy?</h1>
+        <p class="senior-help">Seleccione un lugar con un toque. Le avisaremos si el autobús está pasando antes de que salga de casa.</p>
+      </div>
+
+      <!-- PASO 1: SELECCIÓN DIRECTA SIN FORMULARIOS -->
+      <div id="senior-step-1" class="senior-options">
+        <button class="senior-choice-btn" onclick="seleccionarDestinoMayor('Hospital Rebagliati', 'Autobús Línea 301', 'S/ 2.50', 'OPERANDO')">
+          <span class="choice-icon">🏥</span>
+          <div class="choice-text">
+            <strong>Ir al Hospital / Centro Médico</strong>
+            <span>Autobús directo con asiento preferencial</span>
+          </div>
+          <span class="choice-arrow">Elegir ➜</span>
+        </button>
+
+        <button class="senior-choice-btn" onclick="seleccionarDestinoMayor('Mercado Central', 'Autobús Línea 204', 'S/ 2.00', 'DEMORA')">
+          <span class="choice-icon">🛒</span>
+          <div class="choice-text">
+            <strong>Ir al Mercado / Compras</strong>
+            <span>Paradero a 1 cuadra de su ubicación</span>
+          </div>
+          <span class="choice-arrow">Elegir ➜</span>
+        </button>
+
+        <button class="senior-choice-btn" onclick="seleccionarDestinoMayor('Parque de la Reserva', 'Bus Verde Vecinal', 'S/ 1.50', 'CANCELADO')">
+          <span class="choice-icon">🌳</span>
+          <div class="choice-text">
+            <strong>Ir al Parque / Visita Familiar</strong>
+            <span>Ruta tranquila sin transbordos</span>
+          </div>
+          <span class="choice-arrow">Elegir ➜</span>
+        </button>
+      </div>
+
+      <!-- PASO 2: CONFIRMACIÓN CLARA Y TRANQUILIZADORA -->
+      <div id="senior-step-2" class="senior-confirmation hidden">
+        <div id="senior-alert-box" class="senior-status-banner">
+          <!-- Se llena dinámicamente con estado claro -->
+        </div>
+
+        <div class="senior-summary-card">
+          <h2 id="senior-dest-title">Destino</h2>
+          <ul class="senior-list">
+            <li><strong>Qué tomar:</strong> <span id="senior-bus-name"></span></li>
+            <li><strong>Costo del pasaje:</strong> <span id="senior-fare"></span> (Pago en efectivo o tarjeta)</li>
+            <li><strong>Acompañamiento:</strong> No necesita hacer trasbordos ni llenar datos.</li>
+          </ul>
+        </div>
+
+        <button class="btn-senior-back" onclick="volverPaso1Mayor()">⬅ Cambiar de lugar</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
